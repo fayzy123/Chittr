@@ -25,8 +25,6 @@ const Search = ({ navigation }) => {
 
   const [token, setToken] = useState(null);
   const [userId, setUserId] = useState(null);
-
-  // Track if we've performed a search
   const [searched, setSearched] = useState(false);
 
   useFocusEffect(
@@ -40,7 +38,6 @@ const Search = ({ navigation }) => {
           setToken(t);
           setUserId(uid);
 
-          // If user is logged out => clear old search
           if (!t || !uid) {
             setQuery('');
             setResults([]);
@@ -89,8 +86,6 @@ const Search = ({ navigation }) => {
     <TouchableOpacity
       style={styles.userItem}
       onPress={() => {
-        // Navigate to the tab named "Profile" (NOT "ProfileTab"), 
-        // then the "ProfileScreen" within that stack.
         navigation.navigate('Profile', {
           screen: 'ProfileScreen',
           params: { otherUserId: item.user_id },
@@ -148,11 +143,9 @@ const Search = ({ navigation }) => {
 export default Search;
 
 const styles = StyleSheet.create({
-  // 1) The top safe area is green
   safeAreaTop: {
     backgroundColor: '#2ecc71',
   },
-  // 2) The main content area is white
   mainContainer: {
     flex: 1,
     backgroundColor: '#f4f9f4',

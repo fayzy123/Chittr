@@ -10,7 +10,7 @@ import {
 import { NativeBaseProvider, Box } from 'native-base';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRoute, useFocusEffect } from '@react-navigation/native'; // <-- ADDED useRoute & useFocusEffect
+import { useRoute, useFocusEffect } from '@react-navigation/native'; 
 
 import HeaderBar from './modules/HeaderBar';
 import NavBar from './modules/NavBar';
@@ -33,7 +33,6 @@ const Home = ({ navigation }) => {
   // State for pull-to-refresh
   const [refreshing, setRefreshing] = useState(false);
 
-  // We’ll read route params here
   const route = useRoute();
 
   /**
@@ -73,7 +72,6 @@ const Home = ({ navigation }) => {
         const response = await axios.get(`${URL}/api/user/${userId}/feed`, {
           headers: { 'X-Authorization': tokenVal },
         });
-        // If your server returns { feed: [...] }, do:
         setChits(response.data.feed || []);
       }
     } catch (error) {
@@ -88,7 +86,6 @@ const Home = ({ navigation }) => {
   useFocusEffect(
     useCallback(() => {
       fetchChitsOrFeed();
-      // No dependencies => run on every focus
     }, [])
   );
 

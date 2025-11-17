@@ -18,7 +18,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import axios from 'axios';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
-import { app } from '../firebaseConfig'; // For uploading profile images
+import { app } from '../firebaseConfig'; 
 import HeaderBar from './modules/HeaderBar';
 import NavBar from './modules/NavBar';
 import ChitCard from './modules/ChitCard';
@@ -26,7 +26,6 @@ import URL from './asset/URL';
 
 const Profile = ({ navigation }) => {
   const route = useRoute();
-  // If we navigated with params: { otherUserId }, read it:
   const otherUserId = route.params?.otherUserId || null;
 
   // States

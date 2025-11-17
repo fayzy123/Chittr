@@ -16,23 +16,20 @@ import HeaderBar from './modules/HeaderBar';
 import NavBar from './modules/NavBar';
 
 const Signup = ({ navigation }) => {
-  // State for form fields
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName]   = useState('');
   const [email, setEmail]         = useState('');
   const [password, setPassword]   = useState('');
 
-  // Validation state
   const [validFirstName, setValidFirstName] = useState(false);
   const [validLastName, setValidLastName]   = useState(false);
   const [validEmail, setValidEmail]         = useState(false);
   const [validPassword, setValidPassword]   = useState(false);
 
-  // Messages
   const [errorMessage, setErrorMessage]     = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Clear all fields and messages when screen is focused
+
   useFocusEffect(
     useCallback(() => {
       setFirstName('');
@@ -49,7 +46,6 @@ const Signup = ({ navigation }) => {
     }, [])
   );
 
-  // Validation functions
   const validateFirstName = (text) => {
     const reg = /^[a-z ,.'-]+$/i;
     setFirstName(text);
@@ -89,7 +85,6 @@ const Signup = ({ navigation }) => {
       console.log('Signup success:', response.data);
       setSuccessMessage('Account created successfully! Please log in.');
       setErrorMessage('');
-      // Reset form fields
       setFirstName('');
       setLastName('');
       setEmail('');
@@ -98,7 +93,6 @@ const Signup = ({ navigation }) => {
       setValidLastName(false);
       setValidEmail(false);
       setValidPassword(false);
-      // Delay navigation so user can see the success message
       setTimeout(() => {
         navigation.navigate('Login');
       }, 2000);
@@ -232,11 +226,11 @@ export default Signup;
 
 const styles = StyleSheet.create({
   topSafeArea: {
-    backgroundColor: '#2ecc71', // Green area near the notch
+    backgroundColor: '#2ecc71', 
   },
   mainSafeArea: {
     flex: 1,
-    backgroundColor: '#fff', // White content background
+    backgroundColor: '#fff',
   },
   keyboardAvoid: {
     flex: 1,
@@ -250,11 +244,11 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#fff',
     borderRadius: 10,
-    padding: 20, // Increased padding to balance overall size
+    padding: 20, 
     elevation: 2,
   },
   title: {
-    fontSize: 22, // Use 22 for a readable title
+    fontSize: 22, 
     fontWeight: 'bold',
     marginBottom: 12,
     textAlign: 'center',

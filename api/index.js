@@ -12,7 +12,6 @@ const SECRET_KEY = process.env.JWT_SECRET || 'my_super_secret_key_123';
 console.log("FIREBASE_SERVICE_ACCOUNT:", process.env.FIREBASE_SERVICE_ACCOUNT);
 
 
-// Fix Firebase JSON Key Issue
 const firebaseConfig = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!firebaseConfig) {
     throw new Error("ERROR: FIREBASE_SERVICE_ACCOUNT is empty or undefined!");
@@ -25,14 +24,12 @@ try {
         throw new Error("ERROR: FIREBASE_SERVICE_ACCOUNT is empty or undefined!");
     }
 
-    // Convert \\n to actual newlines before parsing
     serviceAccount = JSON.parse(jsonString.replace(/\\\\n/g, '\\n'));
 } catch (error) {
     console.error("ERROR: FIREBASE_SERVICE_ACCOUNT JSON is invalid:", process.env.FIREBASE_SERVICE_ACCOUNT);
     throw new Error("ERROR: Invalid JSON format in FIREBASE_SERVICE_ACCOUNT! " + error);
 }
 
-// Initialize Firebase Admin
 if (!admin.apps.length) {
     admin.initializeApp({
         credential: admin.credential.cert(serviceAccount),
@@ -50,7 +47,7 @@ app.get('/', (req, res) => {
 
 // Token Verification
 const verifyToken = async (req, res, next) => {
-    const token = req.header("X-Authorization"); // Match original API header
+    const token = req.header("X-Authorization"); 
 
     if (!token) {
         return res.status(401).json({ error: "Access denied. No token provided." });
@@ -58,8 +55,8 @@ const verifyToken = async (req, res, next) => {
 
     try {
         // Verify JWT Token
-        const decoded = jwt.verify(token, SECRET_KEY); // Use the same secret key from login
-        req.user = decoded; // Attach user data to request
+        const decoded = jwt.verify(token, SECRET_KEY); 
+        req.user = decoded; 
         next();
     } catch (error) {
         return res.status(401).json({ error: "Invalid token." });
@@ -109,7 +106,7 @@ app.post("/api/auth/signup", async (req, res) => {
         // Create User in Firebase Authentication
         const userRecord = await admin.auth().createUser({
             email: email,
-            password: password,  // Password is stored securely in Firebase Auth
+            password: password, 
         });
 
         // Store User Data in Firestore (excluding password)
@@ -141,29 +138,23 @@ app.post("/api/auth/login", async (req, res) => {
     try {
         // Find user in Firebase Authentication
         const user = await admin.auth().getUserByEmail(email);
-
-        // Firebase Admin SDK does not verify passwords
-        // The client-side must authenticate first using Firebase Client SDK.
-        
-        // Retrieve user details from Firestore
         const userDoc = await db.collection("users").doc(user.uid).get();
+        
         if (!userDoc.exists) {
             return res.status(404).json({ error: "User not found." });
         }
 
-        const userData = userDoc.data();
-
         // Generate JWT Token
         const token = jwt.sign(
-            { user_id: user.uid, email: user.email }, // `user_id` matches original response
+            { user_id: user.uid, email: user.email },
             SECRET_KEY,
             { expiresIn: "7d" }
         );
 
         return res.status(200).json({
             message: "Login successful",
-            user_id: user.uid,   // Matches the original API structure
-            token: token         // Token for authentication (stored in frontend)
+            user_id: user.uid,   
+            token: token         
         });
 
     } catch (error) {
@@ -201,7 +192,7 @@ app.get("/api/user/:user_id", async (req, res) => {
             lastName: userData.lastName,
             email: user.email,
             profilePicture: userData.profilePicture || null,
-            createdAt: createdAt, // Now in readable format
+            createdAt: createdAt, 
         });
 
     } catch (error) {
@@ -212,14 +203,14 @@ app.get("/api/user/:user_id", async (req, res) => {
 // Profile image upload
 app.post("/api/user/:user_id/photo", verifyToken, async (req, res) => {
     const { user_id } = req.params;
-    const { imageURL } = req.body; // changed from imageBase64 => imageURL
+    const { imageURL } = req.body; 
   
     if (!user_id || !imageURL) {
       return res.status(400).json({ error: "User ID and image data are required." });
     }
   
     try {
-      // Step 1: Find the user in the Firestore database
+      // Find the user in the Firestore database
       const userRef = db.collection("users").doc(user_id);
       const userDoc = await userRef.get();
   
@@ -227,7 +218,7 @@ app.post("/api/user/:user_id/photo", verifyToken, async (req, res) => {
         return res.status(404).json({ error: "User not found." });
       }
   
-      // Step 2: Update the user's profile with the image URL
+      // Update the user's profile with the image URL
       await userRef.update({ profilePicture: imageURL });
   
       return res.status(201).json({
@@ -251,7 +242,7 @@ app.get("/api/users/search", verifyToken, async (req, res) => {
     }
   
     try {
-      // 1) Read all users from Firestore
+      // Read all users from Firestore
       const usersSnapshot = await db.collection("users").get();
       if (usersSnapshot.empty) {
         // If no users at all, just return empty
@@ -261,7 +252,7 @@ app.get("/api/users/search", verifyToken, async (req, res) => {
       const lowerQ = query.toLowerCase();
       let matchedUsers = [];
   
-      // 2) Loop through each user doc
+      // Loop through each user doc
       usersSnapshot.forEach(doc => {
         const data = doc.data();
         // fallback if any field missing
@@ -269,7 +260,7 @@ app.get("/api/users/search", verifyToken, async (req, res) => {
         const lastName = (data.lastName || "").toLowerCase();
         const email = (data.email || "").toLowerCase();
   
-        // 3) If the query is in firstName, lastName, or email, add to matchedUsers
+        // If the query is in firstName, lastName, or email, add to matchedUsers
         if (
           firstName.includes(lowerQ) ||
           lastName.includes(lowerQ) ||
@@ -284,9 +275,8 @@ app.get("/api/users/search", verifyToken, async (req, res) => {
         }
       });
   
-      // 4) Return the results
+      // Return the results
       if (matchedUsers.length === 0) {
-        // Return 200 with empty array or 404? Up to you.
         return res.status(200).json({ users: [] });
       }
   
@@ -325,12 +315,10 @@ app.post("/api/user/:user_id/follow", verifyToken, async (req, res) => {
             return res.status(404).json({ error: `Follower not found: ${follower_id}` });
         }
 
-        // Bob (follower_id) adds Alice (user_id) to "following" list
         await followerRef.update({
             following: admin.firestore.FieldValue.arrayUnion(user_id)
         });
 
-        // Alice (user_id) adds Bob (follower_id) to "followers" list
         await userRef.update({
             followers: admin.firestore.FieldValue.arrayUnion(follower_id)
         });
@@ -356,8 +344,8 @@ app.delete("/api/user/:user_id/follow", verifyToken, async (req, res) => {
 
     try {
         // Fetch user documents from Firestore
-        const userRef = db.collection("users").doc(user_id);  // User being unfollowed
-        const followerRef = db.collection("users").doc(follower_id);  // Follower
+        const userRef = db.collection("users").doc(user_id);  
+        const followerRef = db.collection("users").doc(follower_id);  
 
         const userDoc = await userRef.get();
         const followerDoc = await followerRef.get();
@@ -372,12 +360,10 @@ app.delete("/api/user/:user_id/follow", verifyToken, async (req, res) => {
             return res.status(404).json({ error: `Follower not found: ${follower_id}` });
         }
 
-        // Remove Alice (user_id) from Bob’s "following" list
         await followerRef.update({
             following: admin.firestore.FieldValue.arrayRemove(user_id)
         });
 
-        // Remove Bob (follower_id) from Alice’s "followers" list
         await userRef.update({
             followers: admin.firestore.FieldValue.arrayRemove(follower_id)
         });
@@ -480,7 +466,6 @@ app.get("/api/user/:user_id/following", verifyToken, async (req, res) => {
 app.post("/api/user/:user_id/chits", verifyToken, async (req, res) => {
     const { user_id } = req.params;
     const { text, longitude, latitude, imageURL } = req.body; 
-    // ↑ ADDED imageURL (if the client sends it)
 
     if (!user_id || !text) {
         return res.status(400).json({ error: "User ID and chit text are required." });
@@ -489,9 +474,8 @@ app.post("/api/user/:user_id/chits", verifyToken, async (req, res) => {
     try {
         const chitData = {
             chit_content: text,
-            timestamp: Math.floor(new Date() / 1000), // Store timestamp in UNIX format
+            timestamp: Math.floor(new Date() / 1000), 
             location: (longitude && latitude) ? { longitude, latitude } : null,
-            // If you want to rename the DB field to "imageURL" to be consistent, do:
             imageURL: imageURL || null
         };
 
@@ -509,9 +493,6 @@ app.post("/api/user/:user_id/chits", verifyToken, async (req, res) => {
         return res.status(500).json({ error: "Error posting chit." });
     }
 });
-
-// Post photo on chit
-// No longer required due to using databse for images.
 
 // Get own chits
 app.get("/api/user/:user_id/chits", verifyToken, async (req, res) => {
@@ -549,11 +530,9 @@ app.get("/api/user/:user_id/chits", verifyToken, async (req, res) => {
 // Get all chits on a feed 
 app.get("/api/user/:user_id/feed", verifyToken, async (req, res) => {
     try {
-        // Fetch all users
         const usersSnapshot = await db.collection("users").get();
         let feed = [];
 
-        // Loop through each user and fetch their chits
         for (const userDoc of usersSnapshot.docs) {
             const userId = userDoc.id;
             const chitsRef = db.collection("users").doc(userId).collection("chits");
@@ -619,5 +598,5 @@ if (process.env.NODE_ENV !== 'production') {
     });
 }
 
-// Export for Vercel Deployment
+
 module.exports = app;
