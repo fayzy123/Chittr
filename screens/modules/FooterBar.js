@@ -1,4 +1,3 @@
-import React from 'react';
 import { BottomTabBar } from '@react-navigation/bottom-tabs';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faHome, faSearch, faUser } from '@fortawesome/free-solid-svg-icons';

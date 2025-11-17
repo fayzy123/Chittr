@@ -16,11 +16,10 @@ import axios from 'axios';
 
 // Firebase imports
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { app } from '../../firebaseConfig'; // Adjust path to your firebaseConfig
-
-import HeaderBar from './HeaderBar';  // Adjust path if needed
-import NavBar from './NavBar';        // Adjust path if needed
-import URL from '../asset/URL';       // e.g. "https://my-api.example.com"
+import { app } from '../../firebaseConfig'; 
+import HeaderBar from './HeaderBar';  
+import NavBar from './NavBar';        
+import URL from '../asset/URL';       
 
 const PostChit = ({ navigation }) => {
   const [chitText, setChitText] = useState('');
@@ -28,7 +27,7 @@ const PostChit = ({ navigation }) => {
   const [imageUri, setImageUri] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // STEP 1: Let user pick location
+
   const handleCheckIn = async () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -46,12 +45,10 @@ const PostChit = ({ navigation }) => {
     }
   };
 
-  // Remove location
   const handleRemoveLocation = () => {
     setLocation(null);
   };
 
-  // STEP 2: Pick an image
   const pickImage = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -66,7 +63,7 @@ const PostChit = ({ navigation }) => {
     }
   };
 
-  // STEP 3: Upload local file to Firebase => get downloadURL
+
   const uploadImageToFirebase = async (localUri, uniqueName) => {
     try {
       const response = await fetch(localUri);
@@ -84,7 +81,7 @@ const PostChit = ({ navigation }) => {
     }
   };
 
-  // STEP 4: Post chit to /api/user/:user_id/chits with imageURL
+
   const handlePostChit = async () => {
     if (!chitText.trim()) {
       Alert.alert('No Text', 'Please enter chit text.');
@@ -93,7 +90,6 @@ const PostChit = ({ navigation }) => {
     setLoading(true);
 
     try {
-      // a) Retrieve userId & token for X-Authorization
       const userId = await AsyncStorage.getItem('user_id');
       const token = await AsyncStorage.getItem('token');
 
@@ -103,38 +99,33 @@ const PostChit = ({ navigation }) => {
         return;
       }
 
-      // b) Upload image if we have one
       let downloadURL = null;
       if (imageUri) {
         const uniqueName = Date.now().toString();
         downloadURL = await uploadImageToFirebase(imageUri, uniqueName);
       }
 
-      // c) Build body with imageURL
       const chitBody = {
         text: chitText,
         longitude: location?.longitude,
         latitude: location?.latitude,
-        imageURL: downloadURL || null,  // <--- KEY FIELD
+        imageURL: downloadURL || null, 
       };
 
-      // Log for debugging
       console.log('Posting chit with body:', chitBody);
 
-      // d) POST to /api/user/:user_id/chits
       const response = await axios.post(
         `${URL}/api/user/${userId}/chits`,
         chitBody,
         {
           headers: {
-            'X-Authorization': token, // for verifyToken
+            'X-Authorization': token, 
           },
         }
       );
 
       console.log('Node server response:', response.data);
-
-      // e) Reset states
+      
       setChitText('');
       setLocation(null);
       setImageUri(null);

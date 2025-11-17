@@ -3,9 +3,9 @@ import { View, Text, Image, StyleSheet, ActivityIndicator, TouchableOpacity } fr
 import { Card } from 'native-base';
 import { GOOGLE_MAPS_API_KEY } from '@env';
 import axios from 'axios';
-import { FontAwesome } from '@expo/vector-icons'; // for the trash icon
+import { FontAwesome } from '@expo/vector-icons'; 
 
-import URL from '../asset/URL'; // Adjust path if needed
+import URL from '../asset/URL'; 
 
 /**
  * Props:

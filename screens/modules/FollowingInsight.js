@@ -16,10 +16,7 @@ import HeaderBar from './HeaderBar';
 import URL from '../asset/URL';
 
 const FollowingInsight = ({ route, navigation }) => {
-  // The user_id we want to view followers/following for
   const { user_id } = route.params || {};
-
-  // Arrays for followers and following
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
 
@@ -73,7 +70,6 @@ const FollowingInsight = ({ route, navigation }) => {
     </TouchableOpacity>
   );
 
-  // If loading, show a spinner
   if (loading) {
     return (
       <>

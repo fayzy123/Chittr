@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Header = ({ title }) => {
   const navigation = useNavigation();
-  const route = useRoute(); // Get the current route
+  const route = useRoute(); 
 
   // Track login state and user ID in this component
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -36,7 +36,7 @@ const Header = ({ title }) => {
 
       // Immediately read them back to confirm removal
       const testToken = await AsyncStorage.getItem('token');
-      console.log('Token after sign out:', testToken); // should be null
+      console.log('Token after sign out:', testToken); 
 
       // Log the userId for debugging
       console.log(`User ${userId} has successfully signed out.`);
@@ -51,7 +51,6 @@ const Header = ({ title }) => {
     }
   };
 
-  // Handle navigation to PostChit screen
   const handlePostChit = () => {
     navigation.navigate('PostChit');
   };
@@ -64,10 +63,8 @@ const Header = ({ title }) => {
       {/* Right-hand side buttons */}
       <View style={styles.rightButtons}>
         {isLoggedIn ? (
-          // Show "Post Chit" and "Sign Out" if user is logged in
           <>
             {route.name !== 'PostChit' && (
-              // Only show "Post Chit" if we're not already on the PostChit screen
               <TouchableOpacity style={styles.btn} onPress={handlePostChit}>
                 <Text style={styles.btnText}>Post Chit</Text>
               </TouchableOpacity>
@@ -81,7 +78,6 @@ const Header = ({ title }) => {
             </TouchableOpacity>
           </>
         ) : (
-          // Otherwise show Log In and Sign Up
           <>
             <TouchableOpacity
               style={styles.btn}
@@ -111,14 +107,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#2ecc71',
     paddingVertical: 15,
     alignItems: 'center',
-    justifyContent: 'space-between', // Title on the left, buttons on the right
-    paddingHorizontal: 15,          // Add some horizontal padding
+    justifyContent: 'space-between', 
+    paddingHorizontal: 15,         
   },
   headerText: {
     color: '#fff',
     fontSize: 20,
     fontWeight: 'bold',
-    marginLeft: 15,  // This is the default anyway
+    marginLeft: 15,  
   },
   rightButtons: {
     flexDirection: 'row',
