@@ -1,1 +1,16 @@
 .vercel
+
+service-account.json
+.env
+.env.local
+
+
+node_modules/
+
+.expo/
+.expo-shared/
+dist/
+build/
+web-build/
+
+.DS_Store
