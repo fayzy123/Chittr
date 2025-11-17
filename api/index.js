@@ -529,34 +529,62 @@ app.get("/api/user/:user_id/chits", verifyToken, async (req, res) => {
 
 // Get all chits on a feed 
 app.get("/api/user/:user_id/feed", verifyToken, async (req, res) => {
-    try {
-        const usersSnapshot = await db.collection("users").get();
-        let feed = [];
+  try {
+    const requestedUserId = req.params.user_id;
 
-        for (const userDoc of usersSnapshot.docs) {
-            const userId = userDoc.id;
-            const chitsRef = db.collection("users").doc(userId).collection("chits");
-            const chitsSnapshot = await chitsRef.orderBy("timestamp", "desc").get();
-
-            chitsSnapshot.forEach(doc => {
-                feed.push({
-                    chit_id: doc.id,
-                    user_id: userId,
-                    ...doc.data()
-                });
-            });
-        }
-
-        // Sort all chits by latest timestamp
-        feed.sort((a, b) => b.timestamp - a.timestamp);
-
-        return res.status(200).json({ feed });
-
-    } catch (error) {
-        console.error("Error in get feed API:", error);
-        return res.status(500).json({ error: "Error retrieving feed." });
+    if (requestedUserId !== req.userId) {
+      return res.status(403).json({ error: "Not authorised to view this feed." });
     }
+
+    const userDocSnap = await db.collection("users").doc(requestedUserId).get();
+    if (!userDocSnap.exists) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const following = userDocSnap.data().following || [];
+
+    if (following.length === 0) {
+      return res.status(200).json({ feed: [] });
+    }
+
+    let feed = [];
+
+    await Promise.all(
+      following.map(async (followedUserId) => {
+        const chitsSnapshot = await db
+          .collection("users")
+          .doc(followedUserId)
+          .collection("chits")
+          .orderBy("timestamp", "desc")
+          .get();
+
+        chitsSnapshot.forEach((doc) => {
+          feed.push({
+            chit_id: doc.id,
+            user_id: followedUserId,
+            ...doc.data(),
+          });
+        });
+      })
+    );
+
+    feed.sort((a, b) => {
+      const aTime = a.timestamp?.toMillis
+        ? a.timestamp.toMillis()
+        : new Date(a.timestamp).getTime();
+      const bTime = b.timestamp?.toMillis
+        ? b.timestamp.toMillis()
+        : new Date(b.timestamp).getTime();
+      return bTime - aTime;
+    });
+
+    return res.status(200).json({ feed });
+
+  } catch (error) {
+    return res.status(500).json({ error: "Error retrieving feed." });
+  }
 });
+
 
 // Delete Chit
 app.delete("/api/user/:user_id/chits/:chit_id", verifyToken, async (req, res) => {
@@ -597,6 +625,5 @@ if (process.env.NODE_ENV !== 'production') {
         console.log(`Local API running on http://localhost:${PORT}`);
     });
 }
-
 
 module.exports = app;
